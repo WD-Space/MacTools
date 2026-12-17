@@ -26,5 +26,4 @@ Logs/
 ._*
 Thumbs.db
 
-# 注意：THIRD_PARTY_LICENSES/ 必须入库。截图不入库（避免携带本机桌面环境信息），
-# verify_ui.sh 只把截图写到 /tmp 供本地自验。
+# 注意：THIRD_PARTY_LICENSES/ 必须入库。截图不入库（避免携带本机桌面环境信息）。

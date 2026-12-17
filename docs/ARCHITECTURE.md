@@ -8,7 +8,7 @@
 
 ### 导航模型
 
-没有"全部工具"中间页：三个工具直接平铺在 `NavigationSplitView` 侧栏，与"设置 / 关于"同级，任何时候侧栏都有选中项，工具之间一步互切。`AppState.selection` 默认 `SidebarItem.initial`（鼠标滚动），冷启动、菜单栏"打开 MacTools"、`mactool://` 场景路由都落到它。`SidebarItem` 只含 `.tool / .settings / .about` 三种，菜单栏工具项、Dock、`ShotRenderer` 场景均按此路由。
+没有"全部工具"中间页：三个工具直接平铺在 `NavigationSplitView` 侧栏，与"配套应用 / 设置 / 关于"同级，任何时候侧栏都有选中项，工具之间一步互切。`AppState.selection` 默认 `SidebarItem.initial`（鼠标滚动），冷启动、菜单栏"打开 MacTools"都落到它。`SidebarItem` 含 `.tool / .companions / .settings / .about` 四种，菜单栏工具项与 Dock 均按此路由。
 
 ## 2. 目录
 
@@ -19,7 +19,7 @@
 | `Providers/` | 滚动引擎：ScrollEngine（CGEventTap）+ ScrollSmoother（CVDisplayLink 帧时钟） |
 | `Runtime/` | SystemBinaries（绝对路径白名单）、ProcessRunner（参数数组、非空 shell） |
 | `Permissions/` | PermissionCenter：辅助功能 / 自动化授权、开机自启 |
-| `UI/` | MainView / ToolViews / Components / AppState / SceneBridge / ShotRenderer |
+| `UI/` | MainView（导航壳）/ 各工具视图 / SettingsView / AboutView / CompanionAppsView / Components / AppState |
 | `Apps/` | CompanionApps：配套 App 清单与检测/打开/引导安装 |
 | `QuickAction/` | 新建文件面板与 Finder 扩展 URL 处理 |
 | `FinderExtension/` | 独立编译的 Finder Sync 扩展源码（不参与 SwiftPM 宿主 target） |
@@ -82,7 +82,6 @@
 
 - `build_app.sh`：日期制版本号 + 整数 build → release 编译 → 图标 → 组装 `.app` → 编译并签名 Finder 扩展 → Info.plist → 分层 adhoc 签名 → 验证 → 整体替换部署。
 - `verify_self.sh`：编译 + 自检 + 系统后端列表 + 文档完整性 + plist lint + 构建脚本语法 + 新建文件正常/负例冒烟。
-- `verify_ui.sh`：杀旧进程 → 重打包部署 → open → 控制文件切场景 → screencapture；无屏幕录制授权时用 `ImageRenderer` 离屏出图。
 - `build_release.sh`：以 `--self-test` 为门禁，产出 DMG 与 SHA-256。
 
 ## 8. 法律边界

@@ -36,29 +36,9 @@ struct MacToolsApp: App {
 @MainActor
 enum SceneRouter {
     static func handle(_ url: URL) {
-        guard url.scheme?.lowercased() == "mactool" else { return }
-        if url.host?.lowercased() == "newfile" {
-            Task { @MainActor in await NewFileURLHandler.handle(url) }
-            return
-        }
-        let scene = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        guard let item = ShotRenderer.selection(for: scene) else { return }
-        AppState.shared.selection = item
-        NSApp.activate(ignoringOtherApps: true)
-        guard url.host?.lowercased() == "render",
-              let raw = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-                .queryItems?.first(where: { $0.name == "path" })?.value,
-              !raw.isEmpty else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-            Task { @MainActor in
-                do {
-                    try ShotRenderer.render(scene: scene, to: raw)
-                    print("[MacTools] offscreen shot: \(raw)")
-                } catch {
-                    print("[MacTools] offscreen shot failed: \(error.localizedDescription)")
-                }
-            }
-        }
+        guard url.scheme?.lowercased() == "mactool",
+              url.host?.lowercased() == "newfile" else { return }
+        Task { @MainActor in await NewFileURLHandler.handle(url) }
     }
 }
 
@@ -150,7 +130,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(frontAppChanged(_:)),
             name: NSWorkspace.didActivateApplicationNotification, object: nil)
-        SceneBridge.shared.start()
         ScrollTool.restore()
     }
 
