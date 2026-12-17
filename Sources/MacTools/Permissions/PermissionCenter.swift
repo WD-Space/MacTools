@@ -13,10 +13,6 @@ enum PermissionCenter {
         open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
     }
 
-    static func openAutomationSettings() {
-        open("x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")
-    }
-
     /// 触发一次带提示的授权检查（用户主动点「去授权」时才调）。
     static func promptAccessibility() {
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary

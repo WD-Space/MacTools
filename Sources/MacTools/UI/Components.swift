@@ -12,7 +12,6 @@ enum Theme {
         startPoint: .topLeading, endPoint: .bottomTrailing)
     static let canvas = Color(nsColor: .windowBackgroundColor)
     static let card = Color(nsColor: .controlBackgroundColor)
-    static let cardRaised = Color(nsColor: .controlBackgroundColor).opacity(0.92)
     static let subtle = Color(nsColor: .tertiaryLabelColor)
     static let secondary = Color(nsColor: .secondaryLabelColor)
     static let separator = Color(nsColor: .separatorColor)
