@@ -13,8 +13,6 @@ MacTools.app/
 dist/
 *.dmg
 *.dmg.sha256
-Marketplace/packages/
-*.mactool.zip
 Sources/IconGen/MacTools.png
 
 # 运行时产物 / 日志

@@ -18,7 +18,8 @@ echo "━━ 3/4 组装 DMG 内容 ━━"
 DMG_SRC="$(mktemp -d)"
 cp -R "$TMP_APP" "$DMG_SRC/"
 cp "$PROJECT_DIR/README.md" "$PROJECT_DIR/README.en.md" "$DMG_SRC/"
-cp -R "$PROJECT_DIR/docs" "$PROJECT_DIR/THIRD_PARTY_LICENSES" "$DMG_SRC/"
+# docs/ 是给开发者看的架构文档，不进 DMG；许可证必须随包附带。
+cp -R "$PROJECT_DIR/THIRD_PARTY_LICENSES" "$DMG_SRC/"
 ln -s /Applications "$DMG_SRC/Applications"
 
 mkdir -p "$PROJECT_DIR/dist"

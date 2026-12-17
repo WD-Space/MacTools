@@ -22,6 +22,6 @@ SOFTWARE.
 
 ---
 
-Third-party binaries are NOT bundled with MacTools. They are downloaded by the
-user on demand. Their licenses and source locations are recorded in
-THIRD_PARTY_LICENSES/ and in each plugin's manifest.json.
+MacTools bundles no third-party binaries and downloads nothing. Optional
+archive helpers (unar / 7zz) are used only if already installed by the user;
+their licenses and sources are recorded in THIRD_PARTY_LICENSES/.

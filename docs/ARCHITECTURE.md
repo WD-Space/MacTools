@@ -75,7 +75,6 @@
 - `MacTools.ScrollPolicy`：滚动策略（开关、翻转方向、默认速率、按 App 速率倍率、平滑开关）。
 - `MacTools.EnabledTemplates`：新建文件右键菜单要显示的模板 ID 列表；主 App 写入，Finder 扩展通过共享偏好只读。
 - `MacTools.HideStatusIcon`：菜单栏图标显隐。
-- `MacTools.SmoothMigrationV2`：一次性迁移标记，把旧存档的平滑滚动切到新引擎默认值。
 - `MacTools.QuickActionTemplate`：面板上次选用的模板 ID，下次打开时默认选中。
 
 ## 7. 构建与验证
