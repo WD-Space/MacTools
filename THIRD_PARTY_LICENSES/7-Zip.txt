@@ -1,0 +1,12 @@
+7-Zip (7zz)
+===========
+
+License: GNU Lesser General Public License, version 2.1 or later
+         (parts are under BSD 3-clause / unRAR restriction)
+Source:  https://github.com/ip7z/7zip
+Info:    https://www.7-zip.org/license.txt
+
+MacTools does NOT bundle or distribute 7-Zip binaries. It only detects a
+`7zz` executable already installed on the user's Mac and invokes it as a
+separate process for extraction. MacTools never invokes 7-Zip to create
+archives, so the unRAR licensing restriction on RAR creation is not engaged.

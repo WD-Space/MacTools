@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- hardened runtime 默认禁止发送 Apple Events。
+	     「在访达当前窗口新建文件」需要读 Finder 的 target of front window，必须开这一项。 -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+
+	<!-- 刻意不加 com.apple.security.cs.disable-library-validation：
+	     宿主只加载系统框架，保持 library validation 反而是一道安全边界。
+	     也刻意不加 com.apple.security.app-sandbox：TCC（辅助功能/自动化）需要非沙盒。 -->
+</dict>
+</plist>

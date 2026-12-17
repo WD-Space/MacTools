@@ -1,0 +1,30 @@
+# SwiftPM
+.build/
+.swiftpm/
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
+
+# 构建产物
+# 注意：AppVersion.generated.swift / HostBuild.generated.swift 以基线值入库，
+# 保证干净 clone 可直接 swift build；build_app.sh 打包时临时覆盖并在退出前还原。
+.build_version_state
+MacTools.app/
+dist/
+*.dmg
+*.dmg.sha256
+Marketplace/packages/
+*.mactool.zip
+Sources/IconGen/MacTools.png
+
+# 运行时产物 / 日志
+*.log
+Logs/
+
+# macOS
+.DS_Store
+._*
+Thumbs.db
+
+# 注意：THIRD_PARTY_LICENSES/ 必须入库。截图不入库（避免携带本机桌面环境信息），
+# verify_ui.sh 只把截图写到 /tmp 供本地自验。

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- 只读主 App 的偏好，用于获取右键菜单要显示的文件类型 -->
+	<key>com.apple.security.temporary-exception.shared-preference.read-only</key>
+	<string>com.mactools.app</string>
+</dict>
+</plist>
