@@ -143,9 +143,7 @@ final class ScrollSmoother: @unchecked Sendable {
 
         if let oldLink {
             CVDisplayLinkStop(oldLink)
-            // CVDisplayLinkCreateWithActiveCGDisplays 遵循 Create Rule：
-            // 必须 Release，否则每次「关闭平滑→再开启」都泄漏一个显示链接。
-            CVDisplayLinkRelease(oldLink)
+            // Swift 下 CVDisplayLink 由 ARC 管理，停止后无需手动 Release。
         }
         oldTimer?.cancel()
         if let oldContext { oldContext.release() }

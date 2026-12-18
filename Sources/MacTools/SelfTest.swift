@@ -46,7 +46,9 @@ enum SelfTest {
     }
 
     private static func checkScrollAccumulate() throws -> Bool {
-        let acc = ScrollSmoother.accumulate
+        func acc(current: Double, incoming: Double) -> Double {
+            ScrollSmoother.accumulate(current: current, incoming: incoming)
+        }
         // 同向累加
         guard acc(current: 10, incoming: 4) == 14,
               acc(current: -10, incoming: -4) == -14,
@@ -61,7 +63,10 @@ enum SelfTest {
     }
 
     private static func checkAppSpeedRate() throws -> Bool {
-        let rate = ScrollEngine.speedRate
+        func rate(for bundleID: String?, in rates: [String: Double],
+                  `default` defaultValue: Double) -> Double {
+            ScrollEngine.speedRate(for: bundleID, in: rates, default: defaultValue)
+        }
         let table = ["com.tencent.xinWeChat": 0.5, "com.apple.Safari": 0.1, "com.bad": 9]
         // 有覆盖用覆盖；未配置 / 无 bundle id 走默认值
         guard rate(for: "com.tencent.xinWeChat", in: table, default: 1.0) == 0.5,

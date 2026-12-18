@@ -11,7 +11,7 @@ struct CompanionApp: Sendable, Identifiable {
     let repoURL: String
 
     var installed: Bool {
-        NSWorkspace.urlForApplication(withBundleID: id) != nil
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) != nil
     }
 
     static let all: [CompanionApp] = [
@@ -34,10 +34,10 @@ struct CompanionApp: Sendable, Identifiable {
     @MainActor
     static func open(_ app: CompanionApp) {
         let workspace = NSWorkspace.shared
-        if workspace.urlForApplication(withBundleID: app.id) != nil {
+        if let appURL = workspace.urlForApplication(withBundleIdentifier: app.id) {
             let config = NSWorkspace.OpenConfiguration()
             config.activates = true
-            workspace.openApplication(withBundleID: app.id,
+            workspace.openApplication(at: appURL,
                                       configuration: config,
                                       completionHandler: nil)
         } else if let url = URL(string: app.repoURL) {
