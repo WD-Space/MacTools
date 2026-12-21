@@ -4,11 +4,9 @@ import AppKit
 
 struct SettingsView: View {
     @EnvironmentObject private var state: AppState
-    @State private var extensionEnabled = false
-    @State private var extensionStatus = ""
-    @State private var extensionMessage = ""
     @State private var launchAtLogin = PermissionCenter.launchAtLogin
     @State private var hideStatusIcon = AppPreferences.hideStatusIcon
+    @State private var hideDockIcon = AppPreferences.hideDockIcon
     @State private var accessibilityGranted = PermissionCenter.accessibilityGranted
 
     var body: some View {
@@ -19,7 +17,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.t("设置", "Settings"))
                             .font(.system(size: 26, weight: .bold, design: .rounded))
-                        Text(L10n.t("权限、通用与右键菜单", "Permissions, general and right-click menu"))
+                        Text(L10n.t("权限与通用", "Permissions and general"))
                             .font(.callout).foregroundStyle(Theme.secondary)
                     }
                     Spacer()
@@ -76,73 +74,29 @@ struct SettingsView: View {
                         Toggle(L10n.t("隐藏菜单栏图标", "Hide menu bar icon"), isOn: $hideStatusIcon)
                             .onChange(of: hideStatusIcon) { _, value in
                                 AppPreferences.hideStatusIcon = value
+                                if value, AppPreferences.hideDockIcon {
+                                    AppPreferences.hideDockIcon = false
+                                    hideDockIcon = false
+                                }
                                 NotificationCenter.default.post(
                                     name: .macToolsStatusIconVisibilityChanged,
                                     object: nil, userInfo: ["hidden": value])
                             }
-                        Text(L10n.t("隐藏后可从 Dock 图标重新打开主窗口。",
-                                    "Reopen the main window from the Dock icon when hidden."))
-                            .font(.caption).foregroundStyle(Theme.subtle)
-                    }
-                }
-
-                Card(accent: .blue) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        SectionTitle(L10n.t("访达右键新建文件", "Finder right-click"),
-                                     L10n.t("扩展只提供菜单，文件仍由 MacTools 写入当前文件夹。",
-                                            "The extension only supplies the menu; MacTools writes the file."),
-                                     systemImage: "mouse.rightclick", iconColor: Theme.toolColor(.newfile))
-                        StatusPill(text: extensionEnabled
-                                   ? L10n.t("扩展已启用", "Extension enabled")
-                                   : (extensionStatus.isEmpty
-                                      ? L10n.t("未注册", "Not registered")
-                                      : L10n.t("已安装未启用", "Installed, disabled")),
-                                   color: extensionEnabled ? .green : .orange)
-                        if !extensionStatus.isEmpty {
-                            Text(extensionStatus)
-                                .font(.system(.caption2, design: .monospaced))
-                                .foregroundStyle(Theme.subtle)
-                                .lineLimit(2)
-                        }
-                        if !extensionMessage.isEmpty {
-                            Text(extensionMessage).font(.caption).foregroundStyle(Theme.secondary)
-                        }
-                        Text(L10n.t("首次使用或 App 升级后点「一键注册并启用」。若仍不出现，到系统设置 → 通用 → 登录项与扩展 → 访达扩展里勾选 MacToolsFinder。启用后右键文件夹空白处即可新建文件。",
-                                    "Click Enable on first use or after an app update. If the menu is still missing, enable MacToolsFinder under System Settings → General → Login Items & Extensions → Finder Extensions. Then right-click a folder background."))
-                            .font(.caption).foregroundStyle(Theme.subtle)
-                        HStack(spacing: 10) {
-                            Button(L10n.t("一键注册并启用", "Register & Enable")) {
-                                Task.detached {
-                                    let message = FinderExtensionSupport.install()
-                                    await MainActor.run {
-                                        extensionMessage = message
-                                        checkExtension()
-                                    }
+                        Toggle(L10n.t("隐藏程序坞图标", "Hide Dock icon"), isOn: $hideDockIcon)
+                            .onChange(of: hideDockIcon) { _, value in
+                                AppPreferences.hideDockIcon = value
+                                if value, AppPreferences.hideStatusIcon {
+                                    AppPreferences.hideStatusIcon = false
+                                    hideStatusIcon = false
+                                    NotificationCenter.default.post(
+                                        name: .macToolsStatusIconVisibilityChanged,
+                                        object: nil, userInfo: ["hidden": false])
                                 }
-                            }.buttonStyle(.borderedProminent)
-                            Button(L10n.t("打开扩展设置", "Open Extensions Settings")) {
-                                FinderExtensionSupport.openExtensionsSettings()
+                                NotificationCenter.default.post(
+                                    name: .macToolsDockIconVisibilityChanged, object: nil)
                             }
-                            Button(L10n.t("重新检查", "Re-check")) { checkExtension() }
-                        }
-                    }
-                }
-
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        SectionTitle(L10n.t("新建文件快捷入口", "New File shortcuts"),
-                                     L10n.t("不依赖任何系统扩展，App 运行即可用。",
-                                            "No system extension needed; works whenever the app runs."),
-                                     systemImage: "command", iconColor: .purple)
-                        HStack(spacing: 10) {
-                            Button(L10n.t("打开模板面板…", "Open template panel…")) {
-                                NewFilePanelLauncher.launch()
-                            }.buttonStyle(.borderedProminent)
-                            Text("⌃⌥⌘N").font(.system(.caption, design: .monospaced))
-                            Spacer()
-                        }
-                        Text(L10n.t("也可以右键 Dock 上的 MacTools 图标，或点菜单栏扳手图标。",
-                                    "Right-click the MacTools Dock icon or use the menu bar icon as well."))
+                        Text(L10n.t("两项至少保留一个，避免隐藏后无法重新打开主窗口。",
+                                    "At least one entry stays visible so you can reopen the main window."))
                             .font(.caption).foregroundStyle(Theme.subtle)
                     }
                 }
@@ -158,18 +112,6 @@ struct SettingsView: View {
                 }
             }
             .padding(28)
-            .onAppear { checkExtension() }
-        }
-    }
-
-    private func checkExtension() {
-        Task.detached {
-            let enabled = FinderExtensionSupport.isEnabled()
-            let status = FinderExtensionSupport.status()
-            await MainActor.run {
-                extensionEnabled = enabled
-                extensionStatus = status
-            }
         }
     }
 }

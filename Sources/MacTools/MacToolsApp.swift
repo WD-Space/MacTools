@@ -104,6 +104,8 @@ enum CLIRunner {
 extension Notification.Name {
     static let macToolsStatusIconVisibilityChanged =
         Notification.Name("com.mactools.statusIconVisibilityChanged")
+    static let macToolsDockIconVisibilityChanged =
+        Notification.Name("com.mactools.dockIconVisibilityChanged")
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -122,9 +124,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setupMenuBar()
         NewFileHotKey.register()
         applyStatusIconVisibility()
+        applyDockIconVisibility()
         NotificationCenter.default.addObserver(
             self, selector: #selector(statusIconVisibilityChanged(_:)),
             name: .macToolsStatusIconVisibilityChanged, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(dockIconVisibilityChanged(_:)),
+            name: .macToolsDockIconVisibilityChanged, object: nil)
         ScrollEngine.shared.setFrontmostBundleId(
             NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -156,8 +162,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @MainActor @objc private func dockIconVisibilityChanged(_ note: Notification) {
+        applyDockIconVisibility()
+    }
+
     @MainActor private func applyStatusIconVisibility() {
         statusItem?.isVisible = !AppPreferences.hideStatusIcon
+    }
+
+    @MainActor private func applyDockIconVisibility() {
+        // 菜单栏和 Dock 至少保留一个入口，避免全部隐藏后无法重新打开。
+        if AppPreferences.hideDockIcon, AppPreferences.hideStatusIcon {
+            AppPreferences.hideStatusIcon = false
+            statusItem?.isVisible = true
+        }
+        NSApp.setActivationPolicy(AppPreferences.hideDockIcon ? .accessory : .regular)
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {

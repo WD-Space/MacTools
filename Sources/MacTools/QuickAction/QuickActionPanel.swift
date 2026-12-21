@@ -7,6 +7,11 @@ import SwiftUI
 /// 刻意用独立 NSPanel + SwiftUI 托管：panel mode 下 App 的 Scene 是空的，不加载
 /// 主窗口；不经过 mactool://（会激活主窗口且需要编码目录）；不进入 CLIRunner
 /// （信号量阻塞主线程会死锁）。模板与默认名来自内置模板表。
+private final class KeyPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
+}
+
 @MainActor
 enum QuickActionPanel {
 
@@ -45,7 +50,7 @@ enum QuickActionPanel {
 
         let model = PanelModel(templateID: defaultID, filename: loadFilenameDefault())
         let view = NewFilePanelView(model: model, choices: choices, directory: directory)
-        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 520, height: 440),
+        let panel = KeyPanel(contentRect: NSRect(x: 0, y: 0, width: 520, height: 440),
                             styleMask: [.titled, .closable],
                             backing: .buffered, defer: false)
         panel.title = L10n.t("新建文件", "New File")
@@ -56,11 +61,11 @@ enum QuickActionPanel {
         model.onCreate = { NSApp.stopModal(withCode: .alertFirstButtonReturn) }
         model.onCancel = { NSApp.stopModal(withCode: .alertSecondButtonReturn) }
 
-        // .accessory 策略下 activate 常常不生效：临时切回 .regular 保证键盘落在面板里。
-        NSApp.setActivationPolicy(.regular)
+        // 保持 .accessory，避免面板短暂在程序坞出现图标；KeyPanel 可以成为 key window。
         NSApp.activate(ignoringOtherApps: true)
         panel.center()
         panel.makeKeyAndOrderFront(nil)
+        panel.orderFrontRegardless()
         let response = NSApp.runModal(for: panel)
         panel.orderOut(nil)
 
