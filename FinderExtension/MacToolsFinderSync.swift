@@ -44,8 +44,7 @@ final class MacToolsFinderSync: FIFinderSync {
         Template(id: "md", title: "Markdown", symbol: "doc.richtext"),
         Template(id: "json", title: "JSON", symbol: "curlybraces"),
         Template(id: "py", title: "Python", symbol: "chevron.left.forwardslash.chevron.right"),
-        Template(id: "sh", title: "Shell Script", symbol: "terminal"),
-        Template(id: "plist", title: "Plist", symbol: "list.bullet")
+        Template(id: "sh", title: "Shell Script", symbol: "terminal")
     ]
 
     /// Finder 的 NSMenuItem 不能携带自定义对象，用临时 tag 绑定这次菜单的数据。
@@ -135,14 +134,6 @@ final class MacToolsFinderSync: FIFinderSync {
                 item.tag = tag
             }
         }
-        menu.addItem(.separator())
-        let choose = menu.addItem(withTitle: LabelText.t("选择模板…", "Choose template…"),
-                                  action: #selector(chooseTemplate(_:)), keyEquivalent: "")
-        choose.target = self
-        choose.image = MenuIcon.make("ellipsis.circle")
-        if let tag = bind(directory: target.path, template: "", paths: []) {
-            choose.tag = tag
-        }
         return menu
     }
 
@@ -164,14 +155,7 @@ final class MacToolsFinderSync: FIFinderSync {
         guard let action = take(sender.tag), !action.template.isEmpty else { return }
         guard let current = FIFinderSyncController.default().targetedURL(),
               current.isFileURL, current.path == action.directory else { return }
-        open(url: request(dir: action.directory, template: action.template, choose: false))
-    }
-
-    @objc private func chooseTemplate(_ sender: NSMenuItem) {
-        guard let action = take(sender.tag) else { return }
-        guard let current = FIFinderSyncController.default().targetedURL(),
-              current.isFileURL, current.path == action.directory else { return }
-        open(url: request(dir: action.directory, template: "", choose: true))
+        open(url: request(dir: action.directory, template: action.template))
     }
 
     @objc private func copyPaths(_ sender: NSMenuItem) {
@@ -181,14 +165,11 @@ final class MacToolsFinderSync: FIFinderSync {
         pasteboard.setString(action.paths.joined(separator: "\n"), forType: .string)
     }
 
-    private func request(dir: String, template: String, choose: Bool) -> URL? {
+    private func request(dir: String, template: String) -> URL? {
         guard var components = URLComponents(string: "mactool://newfile") else { return nil }
         var items = [URLQueryItem(name: "dir", value: dir)]
         if !template.isEmpty {
             items.append(URLQueryItem(name: "template", value: template))
-        }
-        if choose {
-            items.append(URLQueryItem(name: "choose", value: "1"))
         }
         components.queryItems = items
         return components.url

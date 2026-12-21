@@ -22,7 +22,6 @@ enum QuickActionPanel {
             case "json": return "curlybraces"
             case "py": return "chevron.left.forwardslash.chevron.right"
             case "sh": return "terminal"
-            case "plist": return "list.bullet"
             default: return "doc"
             }
         }

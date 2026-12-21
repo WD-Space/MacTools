@@ -48,9 +48,7 @@ struct FileTemplate: Sendable, Identifiable, CaseIterable {
         FileTemplate(id: "json", label: "JSON", ext: "json", icon: "curlybraces", content: "{}\n"),
         FileTemplate(id: "py", label: "Python", ext: "py",
                      icon: "chevron.left.forwardslash.chevron.right", content: "#!/usr/bin/env python3\n\n"),
-        FileTemplate(id: "sh", label: "Shell", ext: "sh", icon: "terminal", content: "#!/bin/sh\n\n"),
-        FileTemplate(id: "plist", label: "Plist", ext: "plist", icon: "list.bullet",
-                     content: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict></dict></plist>\n")
+        FileTemplate(id: "sh", label: "Shell", ext: "sh", icon: "terminal", content: "#!/bin/sh\n\n")
     ]
 
     static var allCases: [FileTemplate] { all }
@@ -63,12 +61,16 @@ struct FileTemplate: Sendable, Identifiable, CaseIterable {
 // MARK: - 滚动策略
 
 struct ScrollPolicy: Codable, Sendable, Equatable {
+    /// 速率倍率统一范围：UI 与引擎共用，避免各处 magic number 不一致。
+    static let minSpeed: Double = 0.1
+    static let maxSpeed: Double = 3.0
+
     var enabled: Bool = false
     var invertVertical: Bool = true
-    /// 全局默认滚动速率倍率（0.25~3，默认 1）。未被单独设置的 App 走它。
+    /// 全局默认滚动速率倍率（默认 1）。未被单独设置的 App 走它。
     var defaultSpeed: Double = 1.0
-    /// 按 App 覆盖速率：bundle id -> 倍率（0.25~3）。
-    /// 微信等自绘列表把像素位移当成大跳跃，调低可恢复逐条流动感。
+    /// 按 App 覆盖速率：bundle id -> 倍率。
+    /// 自绘列表把像素位移当成大跳跃时，调低可恢复逐条流动感。
     var appSpeedRates: [String: Double] = [:]
     var smoothEnabled: Bool = true
 

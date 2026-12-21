@@ -33,7 +33,7 @@ enum SelfTest {
         var p = ScrollPolicy()
         p.enabled = true
         p.smoothEnabled = false
-        p.appSpeedRates = ["com.tencent.xinWeChat": 0.5]
+        p.appSpeedRates = ["com.example.chat": 0.5]
         let data = try JSONEncoder().encode(p)
         guard let back = try? JSONDecoder().decode(ScrollPolicy.self, from: data), back == p else {
             return false
@@ -67,23 +67,24 @@ enum SelfTest {
                   `default` defaultValue: Double) -> Double {
             ScrollEngine.speedRate(for: bundleID, in: rates, default: defaultValue)
         }
-        let table = ["com.tencent.xinWeChat": 0.5, "com.apple.Safari": 0.1, "com.bad": 9]
+        let table = ["com.example.chat": 0.5, "com.apple.Safari": 0.1, "com.bad": 9]
         // 有覆盖用覆盖；未配置 / 无 bundle id 走默认值
-        guard rate(for: "com.tencent.xinWeChat", in: table, default: 1.0) == 0.5,
+        guard rate(for: "com.example.chat", in: table, default: 1.0) == 0.5,
               rate(for: nil, in: table, default: 1.2) == 1.2,
               rate(for: "com.unknown", in: table, default: 1.2) == 1.2 else { return false }
-        // 越界钳制到 [0.25, 3]
-        guard rate(for: "com.apple.Safari", in: table, default: 1.0) == 0.25,
-              rate(for: "com.bad", in: table, default: 1.0) == 3.0,
-              rate(for: nil, in: [:], default: 9) == 3.0 else { return false }
+        // 越界钳制到统一速率区间
+        guard rate(for: "com.apple.Safari", in: table,
+                   default: 1.0) == ScrollPolicy.minSpeed,
+              rate(for: "com.bad", in: table, default: 1.0) == ScrollPolicy.maxSpeed,
+              rate(for: nil, in: [:], default: 9) == ScrollPolicy.maxSpeed else { return false }
         // 策略编解码保留默认速率与速率表
         var p = ScrollPolicy()
         p.defaultSpeed = 1.4
-        p.appSpeedRates = ["com.tencent.xinWeChat": 0.5]
+        p.appSpeedRates = ["com.example.chat": 0.5]
         guard let back = try? JSONDecoder().decode(ScrollPolicy.self,
                 from: JSONEncoder().encode(p)),
               back.defaultSpeed == 1.4,
-              back.appSpeedRates["com.tencent.xinWeChat"] == 0.5 else { return false }
+              back.appSpeedRates["com.example.chat"] == 0.5 else { return false }
         return true
     }
 

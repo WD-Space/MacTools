@@ -4,8 +4,8 @@ MacTools is a lightweight macOS toolbox: **everyday tools are built in, and noth
 
 ## What it does
 
-- **Mouse scroll**: Windows-style wheel direction, frame-synced smoothing. One default speed plus per-app speed multipliers (e.g. set 0.5× for WeChat chats to avoid big jumps) — simple and straightforward.
-- **Finder right-click → New File**: TXT / Markdown / JSON / Python / Shell / Plist in any folder, with automatic numbering on duplicates. Plus a ⌃⌥⌘N global hotkey and Dock right-click menu.
+- **Mouse scroll**: Windows-style wheel direction, frame-synced smoothing. One default speed plus per-app speed multipliers — simple and straightforward.
+- **Finder right-click → New File**: TXT / Markdown / JSON / Python / Shell in any folder, with automatic numbering on duplicates. Plus a ⌃⌥⌘N global hotkey and Dock right-click menu.
 - **Unarchive**: zip and tar-family formats use built-in macOS tools; rar / 7z reuse locally installed `unar` / `7zz`. Nothing is bundled or downloaded. Extraction only; no compression.
 - **Companion Apps**: one page detects and launches sibling apps by the same author (SkillReader, AI Mac Cleaner); if not installed, it links to GitHub Releases.
 

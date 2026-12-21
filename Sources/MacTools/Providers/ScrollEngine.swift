@@ -201,7 +201,7 @@ final class ScrollEngine: @unchecked Sendable {
     static func speedRate(for bundleID: String?, in rates: [String: Double],
                           default: Double) -> Double {
         let raw = bundleID.flatMap { rates[$0] } ?? `default`
-        return min(3.0, max(0.25, raw))
+        return min(ScrollPolicy.maxSpeed, max(ScrollPolicy.minSpeed, raw))
     }
 
     /// 返回 true = 事件继续传递；false = 吞掉，由 ScrollSmoother 分帧重放。

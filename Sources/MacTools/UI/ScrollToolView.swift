@@ -159,7 +159,7 @@ struct ScrollToolView: View {
                     Slider(value: Binding(
                         get: { policy.defaultSpeed },
                         set: { policy.defaultSpeed = $0; apply() }
-                    ), in: 0.25...3.0, step: 0.05)
+                    ), in: ScrollPolicy.minSpeed...ScrollPolicy.maxSpeed, step: 0.05)
                     Text(L10n.t("没单独设置的 App 都用这个速度。想给某个 App 单独调，去「App 速率」。",
                                 "Apps without a specific setting use this speed. For per-app tuning, open App Speed."))
                         .font(.caption).foregroundStyle(Theme.subtle)
@@ -172,18 +172,9 @@ struct ScrollToolView: View {
         Card {
             VStack(alignment: .leading, spacing: 16) {
                 SectionTitle(L10n.t("为每个 App 单独设定滚动快慢", "Set scroll speed per app"),
-                             L10n.t("没在这里设置的 App 都用「基本设置」里的默认速度。调低更慢更细腻，调高更快。微信聊天等自绘列表建议调低。",
-                                    "Apps not listed here use the default speed from General. Lower = slower and finer, higher = faster. Self-drawn lists like WeChat chats benefit from a lower value."),
+                             L10n.t("没在这里设置的 App 都用「基本设置」里的默认速度。调低更慢更细腻，调高更快。部分自绘列表建议调低。",
+                                    "Apps not listed here use the default speed from General. Lower = slower and finer, higher = faster. Some self-drawn lists benefit from a lower value."),
                              systemImage: "speedometer", iconColor: Theme.toolColor(.scroll))
-
-                Text(L10n.t("常用预设", "Quick presets")).font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.secondary)
-                HStack(spacing: 10) {
-                    presetButton(L10n.t("微信聊天 0.5×", "WeChat 0.5×"),
-                                 "com.tencent.xinWeChat", 0.5, "message.fill")
-                    presetButton(L10n.t("微信聊天 0.3×", "WeChat 0.3×"),
-                                 "com.tencent.xinWeChat", 0.3, "message.fill")
-                }
 
                 Divider()
 
@@ -205,7 +196,7 @@ struct ScrollToolView: View {
                     .foregroundStyle(Theme.secondary)
                 HStack(spacing: 10) {
                     Picker("", selection: $pickedRateAppID) {
-                        Text(L10n.t("从运行中的 App 选择…", "Choose a running app…")).tag("")
+                        Text(L10n.t("从应用列表选择…", "Choose an app…")).tag("")
                         ForEach(runningApps) { Text($0.name).tag($0.id) }
                     }.labelsHidden().frame(maxWidth: 220)
                     Button(L10n.t("刷新列表", "Refresh")) { refreshRunningApps() }
@@ -231,23 +222,6 @@ struct ScrollToolView: View {
         }
     }
 
-    private func presetButton(_ title: String, _ id: String, _ rate: Double, _ icon: String) -> some View {
-        Button {
-            setRate(id, rate)
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                Text(title)
-                if policy.appSpeedRates[id] == rate {
-                    Image(systemName: "checkmark").foregroundStyle(.green)
-                }
-            }
-            .font(.caption)
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
-    }
-
     private func speedRow(id: String, rate: Double) -> some View {
         HStack(spacing: 10) {
             if let icon = runningApps.first(where: { $0.id == id })?.icon {
@@ -264,7 +238,7 @@ struct ScrollToolView: View {
             Stepper(value: Binding(
                 get: { rate },
                 set: { setRate(id, $0) }
-            ), in: 0.25...3.0, step: 0.05) {
+            ), in: ScrollPolicy.minSpeed...ScrollPolicy.maxSpeed, step: 0.05) {
                 Text(String(format: "%.2f×", rate))
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(Theme.accent)
@@ -278,10 +252,14 @@ struct ScrollToolView: View {
 
     private func refreshRunningApps() {
         let own = Bundle.main.bundleIdentifier
+        var seen = Set<String>()
         runningApps = NSWorkspace.shared.runningApplications
-            .filter { $0.bundleIdentifier != nil && $0.bundleIdentifier != own }
             .compactMap { app -> RunningApp? in
-                guard let id = app.bundleIdentifier else { return nil }
+                guard let id = app.bundleIdentifier, id != own,
+                      app.activationPolicy == .regular,
+                      app.bundleURL?.pathExtension.lowercased() == "app",
+                      !seen.contains(id) else { return nil }
+                seen.insert(id)
                 return RunningApp(id: id, name: app.localizedName ?? id, icon: app.icon)
             }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
@@ -290,7 +268,7 @@ struct ScrollToolView: View {
     private func setRate(_ id: String, _ raw: Double?) {
         guard !id.isEmpty, id.contains("."), !id.contains("/"),
               let rate = raw else { return }
-        let clamped = min(3.0, max(0.25, rate))
+        let clamped = min(ScrollPolicy.maxSpeed, max(ScrollPolicy.minSpeed, rate))
         if abs(clamped - 1.0) < 0.001 {
             policy.appSpeedRates.removeValue(forKey: id)
         } else {
