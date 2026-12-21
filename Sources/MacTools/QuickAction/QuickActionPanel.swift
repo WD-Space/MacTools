@@ -56,6 +56,7 @@ enum QuickActionPanel {
         panel.title = L10n.t("新建文件", "New File")
         panel.level = .floating
         panel.isReleasedWhenClosed = false
+        panel.hidesOnDeactivate = false
         panel.contentView = NSHostingView(rootView: view)
 
         model.onCreate = { NSApp.stopModal(withCode: .alertFirstButtonReturn) }
@@ -66,7 +67,22 @@ enum QuickActionPanel {
         panel.center()
         panel.makeKeyAndOrderFront(nil)
         panel.orderFrontRegardless()
+
+        // 面板若因策略没拿到键盘焦点，也不能永久占着一个进程。
+        let timeout = DispatchWorkItem {
+            guard NSApp.modalWindow === panel else { return }
+            NSApp.stopModal(withCode: .alertSecondButtonReturn)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 45, execute: timeout)
+        let escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard event.keyCode == 53 else { return event } // Escape
+            NSApp.stopModal(withCode: .alertSecondButtonReturn)
+            return nil
+        }
+
         let response = NSApp.runModal(for: panel)
+        timeout.cancel()
+        if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
         panel.orderOut(nil)
 
         guard response == .alertFirstButtonReturn else {
