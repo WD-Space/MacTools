@@ -29,13 +29,13 @@ open /Applications/MacTools.app
 ## Use
 
 1. Click any of the three tools in the sidebar. Nothing to install or enable.
-2. **Mouse scroll** needs a one-time Accessibility grant: open Permissions → Fix Authorization, allow MacTools in System Settings, and the app retries automatically. The pane shows a live **Event listener** status.
-3. **New File**: right-click an empty Finder folder (first enable **MacToolsFinder** under Settings → Open Extensions Settings; restart Finder if needed), or press **⌃⌥⌘N**, or right-click the Dock icon. The sandboxed extension only supplies the menu — the host writes the file, so no Automation grant is needed.
+2. **Mouse scroll** needs a one-time Accessibility grant: open Mouse Scroll → Fix Authorization, allow MacTools in System Settings, and the app retries automatically. The pane shows a live **Event listener** status.
+3. **New File**: right-click an empty Finder folder (first enable **MacToolsFinder** under New File → Open Extensions Settings; restart Finder if needed), or press **⌃⌥⌘N**, or right-click the Dock icon. The sandboxed extension only supplies the menu — the host writes the file, so no Automation grant is needed.
 4. **Unarchive**: drop an archive into the window; it extracts beside the source.
-5. The menu bar wrench icon opens any tool or the new-file panel.
+5. The menu bar wrench icon opens any tool or the new-file panel. Settings toggles launch at login and menu bar / Dock icon visibility; at least one entry stays visible.
 6. **Companion Apps** shows whether SkillReader / AI Mac Cleaner are installed: Open launches them, Get it jumps to GitHub. MacTools never bundles or downloads them.
 
-> Adhoc re-signing changes the code hash while the Accessibility grant stays pinned to the old one. After a rebuild, run Fix Authorization once and switch MacTools back on in System Settings; returning to the app rebuilds the listener automatically.
+> Adhoc re-signing changes the code hash while the Accessibility grant stays pinned to the old one. After a rebuild, run Fix Authorization once in Mouse Scroll and switch MacTools back on in System Settings; returning to the app rebuilds the listener automatically.
 
 ## Architecture
 
