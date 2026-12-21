@@ -163,20 +163,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @MainActor @objc private func dockIconVisibilityChanged(_ note: Notification) {
-        applyDockIconVisibility()
+        applyDockIconVisibility(activate: note.userInfo?["activate"] as? Bool == true)
     }
 
     @MainActor private func applyStatusIconVisibility() {
         statusItem?.isVisible = !AppPreferences.hideStatusIcon
     }
 
-    @MainActor private func applyDockIconVisibility() {
+    @MainActor private func applyDockIconVisibility(activate: Bool = false) {
         // 菜单栏和 Dock 至少保留一个入口，避免全部隐藏后无法重新打开。
         if AppPreferences.hideDockIcon, AppPreferences.hideStatusIcon {
             AppPreferences.hideStatusIcon = false
             statusItem?.isVisible = true
+            NotificationCenter.default.post(
+                name: .macToolsStatusIconVisibilityChanged,
+                object: nil, userInfo: ["hidden": false])
         }
-        NSApp.setActivationPolicy(AppPreferences.hideDockIcon ? .accessory : .regular)
+        let policy: NSApplication.ActivationPolicy =
+            AppPreferences.hideDockIcon ? .accessory : .regular
+        if NSApp.activationPolicy() != policy {
+            NSApp.setActivationPolicy(policy)
+        }
+        if !AppPreferences.hideDockIcon {
+            NSApp.unhide(nil)
+            if activate { NSApp.activate(ignoringOtherApps: true) }
+        }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
