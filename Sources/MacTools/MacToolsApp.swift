@@ -125,6 +125,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NewFileHotKey.register()
         applyStatusIconVisibility()
         applyDockIconVisibility()
+        NSApp.unhide(nil)
+        NSApp.activate(ignoringOtherApps: true)
         NotificationCenter.default.addObserver(
             self, selector: #selector(statusIconVisibilityChanged(_:)),
             name: .macToolsStatusIconVisibilityChanged, object: nil)
