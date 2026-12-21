@@ -46,7 +46,7 @@ enum ToolID: String, CaseIterable, Identifiable, Sendable {
 
     var icon: String {
         switch self {
-        case .scroll: return "mouse"
+        case .scroll: return "waveform"
         case .archive: return "doc.zipper"
         case .newfile: return "doc.badge.plus"
         }

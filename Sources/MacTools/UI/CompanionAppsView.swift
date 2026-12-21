@@ -40,15 +40,6 @@ struct CompanionAppsView: View {
                     }
                 }
 
-                Card {
-                    VStack(alignment: .leading, spacing: 8) {
-                        SectionTitle(L10n.t("想加入更多？", "Want more?"), nil,
-                                     systemImage: "plus.circle", iconColor: Theme.accent)
-                        Text(L10n.t("这些是独立应用，需要你自行下载安装。源文件在 GitHub，MIT 许可。",
-                                    "These are standalone apps you install yourself. Source is on GitHub under MIT."))
-                            .font(.caption).foregroundStyle(Theme.subtle)
-                    }
-                }
             }
             .padding(28)
         }

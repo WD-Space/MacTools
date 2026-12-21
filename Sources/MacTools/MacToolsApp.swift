@@ -127,6 +127,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         applyDockIconVisibility()
         NSApp.unhide(nil)
         NSApp.activate(ignoringOtherApps: true)
+        // SwiftUI 创建窗口后可能重置 activation policy，稍后再确认一次。
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            self?.applyDockIconVisibility()
+        }
         NotificationCenter.default.addObserver(
             self, selector: #selector(statusIconVisibilityChanged(_:)),
             name: .macToolsStatusIconVisibilityChanged, object: nil)
@@ -143,6 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_ notification: Notification) {
         Task { @MainActor in
+            applyDockIconVisibility()
             guard PermissionCenter.accessibilityGranted,
                   ScrollTool.current.enabled,
                   !ScrollEngine.shared.isRunning() else { return }
@@ -166,6 +171,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor @objc private func dockIconVisibilityChanged(_ note: Notification) {
         applyDockIconVisibility(activate: note.userInfo?["activate"] as? Bool == true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            self?.applyDockIconVisibility()
+        }
     }
 
     @MainActor private func applyStatusIconVisibility() {

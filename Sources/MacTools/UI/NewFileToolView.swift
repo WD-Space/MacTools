@@ -3,7 +3,6 @@ import SwiftUI
 import AppKit
 
 struct NewFileToolView: View {
-    @EnvironmentObject private var state: AppState
     @State private var extensionEnabled = false
     @State private var extensionStatus = ""
     @State private var extensionMessage = ""
@@ -102,21 +101,6 @@ struct NewFileToolView: View {
                     }
                 }
 
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        SectionTitle(L10n.t("其他入口", "Other entries"), nil, systemImage: "command", iconColor: Theme.toolColor(.newfile))
-                        HStack(spacing: 10) {
-                            Button(L10n.t("打开模板面板…", "Open template panel…")) {
-                                NewFilePanelLauncher.launch()
-                            }
-                            Text("⌃⌥⌘N").font(.system(.caption, design: .monospaced))
-                            Spacer()
-                        }
-                        Text(L10n.t("也可以右键 Dock 上的 MacTools 图标。",
-                                    "Right-click the MacTools Dock icon as well."))
-                            .font(.caption).foregroundStyle(Theme.subtle)
-                    }
-                }
             }
             .padding(24)
         }
